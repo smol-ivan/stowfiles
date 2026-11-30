@@ -12,12 +12,6 @@
 
     defaultKeymap = "viins";
 
-    profileExtra = ''
-      if [ "$(tty)" = "/dev/tty1" ]; then
-        exec hyprland
-      fi
-    '';
-
     plugins = [
       {
         name = "fzf-tab";
@@ -26,8 +20,9 @@
       }
     ];
 
-    shellGlobalAliases = {
-      nrs = "nixos-rebuild switch --flake ~/bone/nixosfiles#nixos-smol";
+    shellAliases = {
+      nrs = "sudo nixos-rebuild switch --flake ~/bone/nixosfiles#nixos-smol";
+      noct-save = "cp ~/.local/state/noctalia/settings.toml ~/bone/nixosfiles/dotfiles/noctalia/config.toml && git -C ~/bone/nixosfiles diff --stat -- dotfiles/noctalia";
     };
   };
 

@@ -11,7 +11,7 @@ let
   configs = {
     alacritty = "alacritty";
     hypr = "hypr";
-    noctalia = "noctalia";
+    # noctalia = "noctalia";
     kanata = "kanata";
     MangoHud = "MangoHud";
   };
@@ -29,6 +29,10 @@ in
   home.username = "chattini";
   home.homeDirectory = "/home/chattini";
   home.stateVersion = "26.05";
+
+  home.sessionPath = [
+    "$HOME/.local/bin"
+  ];
 
   xdg.configFile =
     (builtins.mapAttrs (name: subpath: {
@@ -48,6 +52,10 @@ in
   programs.noctalia = {
     enable = true;
     systemd.enable = true;
+    # Snapshot of the GUI settings (~/.local/state/noctalia/settings.toml).
+    # Refresh it with the `noct-save` alias after changing things in the GUI.
+    settings = ./dotfiles/noctalia/config.toml;
+    customPalettes."red-mc" = ./dotfiles/noctalia/palettes/red-mc.json;
   };
 
   home.pointerCursor = {
@@ -90,6 +98,8 @@ in
     zathura
     ani-cli
     btop
+    tree
+    leaf-markdown-viewer
   ];
 
 }

@@ -42,13 +42,13 @@
             "v"
           ];
           silent = true;
-          action = "\"+y<CR>";
+          action = "\"+y";
         }
         {
           key = "mm";
           mode = "v";
           silent = true;
-          action = "'_dd";
+          action = "\"_d";
         }
         # --- Atajos de Telescope (Símbolos, Definiciones, Búsqueda) ---
         {

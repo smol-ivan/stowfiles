@@ -8,3 +8,8 @@ dynamic_padding = true
 [font]
 normal = {family = "Maple Mono NF", style = "Regular" }
 size = 13
+
+[[keyboard.bindings]]
+key = "Return"
+mods = "Shift"
+chars = "\u001B\r"

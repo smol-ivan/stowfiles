@@ -10,16 +10,29 @@
     ./hardware-configuration.nix
   ];
 
-  boot.kernelPackages = pkgs.linuxPackages_latest;
+  boot.kernelModules = [
+    "k10temp"
+    "kvm-amd"
+  ];
+  boot.loader = {
+    efi.canTouchEfiVariables = true;
+    timeout = 5;
 
-  boot.kernelModules = [ "k10temp" ];
-  boot.loader.systemd-boot.enable = true;
-  boot.loader.efi.canTouchEfiVariables = true;
-  boot.loader.systemd-boot.configurationLimit = 2;
+    limine = {
+      enable = true;
+      maxGenerations = 10;
+      # Windows lives on its own disk (sdb), with its own ESP (sdb3).
+      # Chainload its boot manager by the ESP partition GUID.
+      extraEntries = ''
+        /Windows
+          protocol: efi
+          path: guid(81f056f2-36bc-4f0d-a7a1-a1bfaff4fb74):/EFI/Microsoft/Boot/bootmgfw.efi
+      '';
+    };
+  };
+
   boot.kernelParams = [
     "nvidia.NVreg_TemporaryFilePath=/var/tmp"
-    "nvidia_drm.modeset=1"
-    "nvidia_drm.fbdev=1"
   ];
 
   networking.hostName = "nixos-smol"; # Define your hostname.
@@ -107,15 +120,10 @@
     isNormalUser = true;
     extraGroups = [
       "wheel"
-      "input"
-      "uinput"
       "docker"
       "i2c"
     ];
     shell = pkgs.zsh;
-    packages = with pkgs; [
-      tree
-    ];
   };
 
   programs.firefox.enable = true;
@@ -126,16 +134,15 @@
   };
 
   environment.systemPackages = with pkgs; [
-    vim
     wget
     alacritty
-    neovim
     git
     wl-clipboard
     fastfetch
     mangohud
     protonup-qt
     ddcutil
+    efibootmgr
   ];
 
   fonts.packages = with pkgs; [
@@ -143,17 +150,26 @@
     maple-mono.NF
   ];
 
-  nix.settings.experimental-features = [
-    "nix-command"
-    "flakes"
-  ];
+  nix.settings = {
+    experimental-features = [
+      "nix-command"
+      "flakes"
+    ];
+    auto-optimise-store = true;
+  };
+
+  nix.gc = {
+    automatic = true;
+    dates = "weekly";
+    options = "--delete-older-than 14d";
+  };
 
   nixpkgs.config.allowUnfreePredicate =
     pkg:
     builtins.elem (lib.getName pkg) [
       "nvidia-x11"
       "nvidia-settings"
-      "nvidia-persitenced"
+      "nvidia-persistenced"
       "github-copilot-cli"
       "antigravity-cli"
       "steam"
@@ -184,6 +200,19 @@
   hardware.nvidia.modesetting.enable = true;
   hardware.nvidia.powerManagement.enable = true;
   hardware.nvidia.powerManagement.kernelSuspendNotifier = true;
+
+  # Suspend fix: the Logitech Lightspeed receiver (046d:c547) sends wake events
+  # while the system is in S3, waking it up after a random amount of time.
+  # A udev rule is not enough: the receiver exposes a boot-keyboard interface,
+  # so usbhid re-enables wakeup after the device is added (and on every replug).
+  # Disable it right before every suspend instead. The keyboard can still wake.
+  powerManagement.powerDownCommands = ''
+    for d in /sys/bus/usb/devices/*; do
+      if [ "$(cat "$d/idVendor" 2>/dev/null):$(cat "$d/idProduct" 2>/dev/null)" = "046d:c547" ]; then
+        echo disabled > "$d/power/wakeup"
+      fi
+    done
+  '';
 
   system.stateVersion = "26.05";
 
