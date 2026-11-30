@@ -1,5 +1,6 @@
 {
   config,
+  lib,
   pkgs,
   inputs,
   ...
@@ -33,6 +34,23 @@ in
   home.sessionPath = [
     "$HOME/.local/bin"
   ];
+
+  # Clone the wallpapers repo (used by noctalia) on a fresh machine.
+  # Only runs when the directory is missing, so it never touches an existing
+  # copy. A failed clone (e.g. no network yet) only warns; the next switch
+  # tries again.
+  home.activation.cloneWallpapers = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    dir="${config.home.homeDirectory}/bone/wallpapers"
+    if [ ! -d "$dir" ]; then
+      run mkdir -p "$(dirname "$dir")"
+      if GIT_TERMINAL_PROMPT=0 run ${pkgs.git}/bin/git clone --depth 1 https://github.com/smol-ivan/wallpapers.git "$dir"; then
+        # Pull over HTTPS, push over SSH
+        run ${pkgs.git}/bin/git -C "$dir" remote set-url --push origin git@github.com:smol-ivan/wallpapers.git
+      else
+        warnEcho "Could not clone wallpapers into $dir, will retry on the next switch"
+      fi
+    fi
+  '';
 
   xdg.configFile =
     (builtins.mapAttrs (name: subpath: {
