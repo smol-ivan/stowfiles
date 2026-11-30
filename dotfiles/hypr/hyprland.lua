@@ -253,4 +253,16 @@ hl.window_rule({
 -- fresh machine: load it only if it's there. The literal require("noctalia")
 -- below keeps noctalia's apply.sh from appending its own include again.
 local ok, noctalia = pcall(function() return require("noctalia") end)
-if ok then noctalia.apply_theme() end
+if ok then
+    noctalia.apply_theme()
+
+    -- Override the solid active border with a gradient of the palette
+    local c = noctalia.colors
+    hl.config({
+        general = {
+            col = {
+                active_border = { colors = { c.primary, c.secondary }, angle = 45 },
+            },
+        },
+    })
+end
