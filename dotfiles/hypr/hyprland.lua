@@ -248,3 +248,9 @@ hl.window_rule({
     float = true,
 })
 
+-- For Noctalia Color templates
+-- noctalia.lua is generated (and gitignored), so it may not exist yet on a
+-- fresh machine: load it only if it's there. The literal require("noctalia")
+-- below keeps noctalia's apply.sh from appending its own include again.
+local ok, noctalia = pcall(function() return require("noctalia") end)
+if ok then noctalia.apply_theme() end
