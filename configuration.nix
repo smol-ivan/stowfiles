@@ -79,12 +79,17 @@
   services.kanata = {
     enable = true;
     keyboards = {
+      # Sin `devices`: kanata captura cualquier teclado conectado.
       "myKeyboard" = {
-        devices = [ "/dev/input/by-path/pci-0000:09:00.4-usbv2-0:1:1.0-event-kbd" ];
         configFile = ./dotfiles/kanata/layout.kbd;
       };
-
     };
+  };
+
+  # Kanata puede crashear al desconectar/reconectar un teclado; que systemd lo levante.
+  systemd.services.kanata-myKeyboard.serviceConfig = {
+    Restart = "always";
+    RestartSec = 2;
   };
 
   services.displayManager.noctalia-greeter = {
