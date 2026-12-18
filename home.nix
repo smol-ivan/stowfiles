@@ -120,6 +120,7 @@ in
     btop
     tree
     leaf-markdown-viewer
+    telegram-desktop
   ];
 
 }
