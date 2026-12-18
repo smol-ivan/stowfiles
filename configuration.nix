@@ -138,7 +138,14 @@
     nix-direnv.enable = true;
   };
 
+  programs.gnupg.agent = {
+    enable = true;
+    enableSSHSupport = true;
+  };
+
   environment.systemPackages = with pkgs; [
+    pass
+    gnupg
     wget
     alacritty
     git

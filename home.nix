@@ -25,6 +25,7 @@ in
     ./zsh.nix
     ./tmux.nix
     ./vscodium.nix
+    ./gh.nix
   ];
 
   home.username = "chattini";
