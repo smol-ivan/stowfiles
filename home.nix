@@ -26,6 +26,7 @@ in
     ./tmux.nix
     ./vscodium.nix
     ./gh.nix
+    ./yazi.nix
   ];
 
   home.username = "chattini";
